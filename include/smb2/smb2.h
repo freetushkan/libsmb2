@@ -745,7 +745,14 @@ struct smb2_sid {
         uint8_t revision;
         uint8_t sub_auth_count;
         uint8_t id_auth[SID_ID_AUTH_LEN];
-        uint32_t sub_auth[0];
+#ifndef __cplusplus
+        /* This trailing variable-length member is used by the C decoder.
+         * Keep the C++ view as the same 8-byte fixed prefix: C++ has no
+         * standard flexible-array member, and C++ callers use the decoded
+         * SID only through the opaque pointer in this API.
+         */
+        uint32_t sub_auth[];
+#endif
 };
 
 #ifdef _MSC_VER
