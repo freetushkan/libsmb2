@@ -745,7 +745,17 @@ struct smb2_sid {
         uint8_t revision;
         uint8_t sub_auth_count;
         uint8_t id_auth[SID_ID_AUTH_LEN];
+        /*
+         * Variable-length SID tail. Callers allocate:
+         * offsetof(struct smb2_sid, sub_auth) + sub_auth_count * sizeof(uint32_t).
+         * This zero-length member preserves the 8-byte SID header layout.
+         * Mark the intentional GNU extension locally; keep -Wpedantic enabled.
+         */
+#if defined(__GNUC__) || defined(__clang__)
+        __extension__ uint32_t sub_auth[0];
+#else
         uint32_t sub_auth[0];
+#endif
 };
 
 #ifdef _MSC_VER
